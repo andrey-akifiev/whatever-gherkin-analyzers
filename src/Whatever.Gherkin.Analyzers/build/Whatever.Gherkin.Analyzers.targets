@@ -1,0 +1,36 @@
+<Project>
+
+  <!--
+    Adds feature files, and roslynsettings.json from the project directory when it exists.
+    Set EnableWhateverGherkinAnalyzers to false to skip both.
+    projectPrefix checks that a feature title starts with [prefix].
+    serviceNames checks that a feature title contains ServiceName &gt; EndpointName.
+    A missing property skips that check.
+    Indentation is always checked: two spaces for each nested keyword.
+    Tags on a Feature, Rule, Scenario, or Examples block must be in alphabetical order.
+    Keywords such as Given, When, Then, And, and But must use the Gherkin capitalization.
+    Step text after a step keyword must start with a capital letter.
+    A When step cannot come after a Then step in the same scenario or background.
+    A Scenario or Scenario Outline may use Given, When, and Then only once each.
+    A string parameter accepted by a step definition must use double quotes.
+    A Scenario must contain a step, and its first step must be Given, When, or Then.
+    Scenario names are unique across the feature files in the project.
+    A Scenario Outline has a complete Examples table, and its placeholders match those columns. The scenario name may use a column.
+    A tag list cannot repeat a tag. A Background cannot contain When or Then.
+    A step data table is rectangular and has no empty cells.
+  -->
+  <PropertyGroup Condition="'$(EnableWhateverGherkinAnalyzers)' != 'false'">
+    <_WhateverGherkinSettingsFile>$([System.IO.Path]::Combine($(MSBuildProjectDirectory), 'roslynsettings.json'))</_WhateverGherkinSettingsFile>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(EnableWhateverGherkinAnalyzers)' != 'false'">
+    <_WhateverGherkinFeatureFiles Include="**\*.feature" Exclude="$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)" />
+    <_WhateverGherkinFeatureFiles Remove="@(AdditionalFiles)" />
+    <AdditionalFiles Include="@(_WhateverGherkinFeatureFiles)" />
+
+    <_WhateverGherkinSettings Include="roslynsettings.json" Condition="Exists('$(_WhateverGherkinSettingsFile)')" />
+    <_WhateverGherkinSettings Remove="@(AdditionalFiles)" />
+    <AdditionalFiles Include="@(_WhateverGherkinSettings)" />
+  </ItemGroup>
+
+</Project>
